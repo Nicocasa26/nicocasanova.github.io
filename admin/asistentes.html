@@ -94,6 +94,14 @@ font-size:14px;
 border:1px solid #ccc;
 border-radius:4px;
 }
+
+.barra-pdf input[type="text"]{
+padding:5px 8px;
+font-size:14px;
+border:1px solid #ccc;
+border-radius:4px;
+width:280px;
+}
 </style>
 
 </head>
@@ -107,6 +115,10 @@ border-radius:4px;
 <div class="barra-pdf">
 <label for="fechaPDF">Fecha del certificado:</label>
 <input type="date" id="fechaPDF">
+
+<label for="nombrePDF">Nombre de la capacitación:</label>
+<input type="text" id="nombrePDF" placeholder="Dejar vacío para usar el original">
+
 <button onclick="generarPDF()">Generar PDF</button>
 <button onclick="generarPDFEvacuacion()">Generar PDF Evacuación</button>
 </div>
@@ -164,6 +176,12 @@ const [anio,mes,dia]=valor.split("-")
 return `${dia}/${mes}/${anio}`
 }
 
+function obtenerNombreCapacitacion(){
+const input=document.getElementById("nombrePDF")
+const valor=input ? input.value.trim() : ""
+return valor || capacitacion
+}
+
 /* CONTEXTO SEGURO */
 async function cargarContexto(){
 try {
@@ -184,6 +202,7 @@ return
 if(data){
 empresa=data.empresas?.nombre || "Empresa"
 capacitacion=data.capacitaciones_base?.nombre || "Capacitación"
+document.getElementById("nombrePDF").placeholder=capacitacion
 }
 } catch(err) {
 console.error("Excepción en cargarContexto:", err)
@@ -336,6 +355,7 @@ return
 const {jsPDF}=window.jspdf
 const doc=new jsPDF()
 const fecha=obtenerFechaPDF()
+const nombreCap=obtenerNombreCapacitacion()
 
 const urlVerificacion = `https://conemat.com.ar/verificar.html?id=${capacitacionEmpresaId}`
 const qrContainer = document.createElement("div")
@@ -401,7 +421,7 @@ function dibujarEncabezadoDinamico(conLogo) {
   doc.setFontSize(11)
   doc.setTextColor(15, 23, 42)
   doc.text(empresa,15,headerY+5)
-  doc.text(capacitacion,15,headerY+15)
+  doc.text(nombreCap,15,headerY+15,{maxWidth:100})
   doc.text("Casanova Nicolás",120,headerY+5)
   doc.text(fecha,120,headerY+15)
 }
@@ -460,7 +480,7 @@ function finalizarDescarga(){
   doc.text("Mat. CPHS 6921",165,finalY+21,{align:"center"})
 
   decorarTodasLasPaginas()
-  doc.save(`${empresa} - ${capacitacion}.pdf`)
+  doc.save(`${empresa} - ${nombreCap}.pdf`)
 }
 }
 },300)
@@ -479,6 +499,7 @@ return
 const {jsPDF}=window.jspdf
 const doc=new jsPDF()
 const fecha=obtenerFechaPDF()
+const nombreCap=obtenerNombreCapacitacion()
 
 const urlVerificacion = `https://conemat.com.ar/verificar.html?id=${capacitacionEmpresaId}`
 const qrContainer = document.createElement("div")
@@ -544,7 +565,7 @@ function dibujarEncabezadoDinamicoEvac(conLogo) {
   doc.setFontSize(11)
   doc.setTextColor(15, 23, 42)
   doc.text(empresa,15,headerY+5)
-  doc.text(capacitacion + " (Evacuación)",15,headerY+15)
+  doc.text(nombreCap + " (Evacuación)",15,headerY+15,{maxWidth:100})
   doc.text("Casanova Nicolás",120,headerY+5)
   doc.text(fecha,120,headerY+15)
 }
@@ -603,7 +624,7 @@ function finalizarDescargaEvac(){
   doc.text("Mat. CPHS 6921",165,finalY+21,{align:"center"})
 
   decorarTodasLasPaginasEvac()
-  doc.save(`${empresa} - ${capacitacion} (Evacuacion).pdf`)
+  doc.save(`${empresa} - ${nombreCap} (Evacuacion).pdf`)
 }
 }
 },300)
